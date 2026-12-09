@@ -12,14 +12,13 @@ $node = $candidates | Where-Object {
 if (!$node) { throw 'Node.js 18 or newer is required.' }
 $git = (Get-Command git.exe).Source
 $script = Join-Path $PSScriptRoot 'sync.cjs'
-$ps = Join-Path $PSHOME 'powershell.exe'
-$command = "& '" + $node.Replace("'","''") + "' '" + $script.Replace("'","''") + "' '" + $git.Replace("'","''") + "'; exit " + '$LASTEXITCODE'
-$arguments = '-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command "' + $command + '"'
-$action = New-ScheduledTaskAction -Execute $ps -Argument $arguments
-$everyMinute = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1)
+$hostPath = Join-Path ([Environment]::SystemDirectory) 'wscript.exe'
+$launcher = Join-Path $PSScriptRoot 'run-hidden.vbs'
+$arguments = '//B //NoLogo "{0}" "{1}" "{2}" "{3}"' -f $launcher, $node, $script, $git
+$action = New-ScheduledTaskAction -Execute $hostPath -Argument $arguments
+$hourly = New-ScheduledTaskTrigger -Once -At (Get-Date).AddHours(1) -RepetitionInterval (New-TimeSpan -Hours 1)
 $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-$logon = New-ScheduledTaskTrigger -AtLogOn -User $user
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
-Register-ScheduledTask -TaskName $taskName -Description 'One-way backup of codex-websup and Codex skills to ilyachever/codex.' -Action $action -Trigger @($everyMinute, $logon) -Principal $principal -Settings $settings -Force | Out-Null
+Register-ScheduledTask -TaskName $taskName -Description 'One-way backup of codex-websup and Codex skills to ilyachever/codex.' -Action $action -Trigger $hourly -Principal $principal -Settings $settings -Force | Out-Null
 Start-ScheduledTask -TaskName $taskName
