@@ -1,0 +1,8 @@
+# Часто используемые модули WebSup
+
+| Когда использовать | Модуль | Документация |
+|---|---|---|
+| В элементе инфоблока несколько связанных значений образуют одну запись, которую редактор заполняет целиком. Объедини значения в одно комплексное свойство. Если таких записей в элементе несколько, включи множественность свойства. | Комплексные свойства элементов Bitrix · `site.extenduserproperties` | [Репозиторий и README](https://webstash.travelline.lan/projects/DOC/repos/siteusercomplexprops/browse) |
+| На сайте нужно синхронизировать инфоблоки с ЛК отеля. Модуль обновляет сведения об отелях и номерах, включая описания и фотографии, и поддерживает создание недостающих номеров. | Bitrix-модуль выгрузки данных из ЛК · `site.hotelinfoupdater` | [Статья разработчиков](https://confluence.travelline.lan/pages/viewpage.action?pageId=306631658) · [Репозиторий и README](https://webstash.travelline.lan/projects/DOC/repos/sitehotelinfoupdater/browse) |
+| Контент редактируют в форме раздела инфоблока. Для него нужен HTML-текст, файл с описанием или строка с описанием. | Расширенные UF-поля разделов Bitrix · `site.extenduserfields` | [Репозиторий и README](https://webstash.travelline.lan/projects/DOC/repos/siteextenduserfields/browse) |
+| На сайте нужно автоматически показывать минимальные цены номеров за день. Настройки выгрузки учитывают период поиска, валюту, тарифы и число гостей. | Модуль автовыгрузки цен · репозиторий `pricesautoloaduniversal` | [Статья разработчиков](https://confluence.travelline.lan/pages/viewpage.action?pageId=160615363) · [Репозиторий модуля](https://webstash.travelline.lan/projects/DOC/repos/pricesautoloaduniversal/browse) |
