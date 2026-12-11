@@ -1,48 +1,7 @@
-// Мелкие переиспользуемые примитивы: пути, файлы, работа со строками и находками.
-// Зависит только от fs — держим модуль внизу графа зависимостей.
-
-const fs = require('fs');
-
-function asTextContent(text) {
-    return {
-        content: [
-            {
-                type: 'text',
-                text,
-            },
-        ],
-    };
-}
-
-function unique(items) {
-    return [...new Set(items)];
-}
+// Вспомогательные функции локальных механических проверок.
 
 function normalizeExtension(extension) {
     return String(extension || '').trim().replace(/^\./, '').toLowerCase();
-}
-
-function normalizePathForMatch(filePath) {
-    return String(filePath || '').trim().replace(/\\/g, '/').toLowerCase();
-}
-
-function isSameFile(a, b) {
-    const left = normalizePathForMatch(a);
-    const right = normalizePathForMatch(b);
-
-    if (!left || !right) {
-        return false;
-    }
-
-    return left === right || left.endsWith(`/${right}`) || right.endsWith(`/${left}`);
-}
-
-function readUtf8IfExists(filePath) {
-    if (!fs.existsSync(filePath)) {
-        return null;
-    }
-
-    return fs.readFileSync(filePath, 'utf-8');
 }
 
 function severityFromRuleId(ruleId) {
@@ -81,38 +40,9 @@ function lineFromIndex(lineStarts, index) {
     return lo + 1;
 }
 
-function findingKey(finding) {
-    return `${normalizePathForMatch(finding.file)}|${finding.rule}|${finding.line || ''}`;
-}
-
-function dedupeFindings(findings) {
-    const seen = new Set();
-    const result = [];
-
-    for (const finding of findings) {
-        const key = findingKey(finding);
-
-        if (seen.has(key)) {
-            continue;
-        }
-
-        seen.add(key);
-        result.push(finding);
-    }
-
-    return result;
-}
-
 module.exports = {
-    asTextContent,
-    unique,
     normalizeExtension,
-    normalizePathForMatch,
-    isSameFile,
-    readUtf8IfExists,
     severityFromRuleId,
     buildLineStarts,
     lineFromIndex,
-    findingKey,
-    dedupeFindings,
 };
