@@ -44,7 +44,7 @@ def main():
             # Capture batches use unique immutable paths; re-use an existing matching upload on retry.
             url = completed_url(db, path, args.host)
             if not url:
-                subprocess.Popen([str(args.sharex), "-silent", str(path)])
+                subprocess.Popen([str(args.sharex), str(path)])
                 deadline = time.monotonic() + 35
                 while time.monotonic() < deadline and not url:
                     time.sleep(0.5)
