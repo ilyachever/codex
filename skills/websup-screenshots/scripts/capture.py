@@ -1,6 +1,7 @@
 """Wrap the WebSup screenshot engine in an isolated capture batch."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -21,7 +22,7 @@ def main():
     parser.add_argument("--delay", type=int)
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--node", default="C:/Users/ilyac/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe")
-    parser.add_argument("--engine", type=Path, default=Path("C:/Tools/screenshots/take.js"))
+    parser.add_argument("--engine", type=Path, default=Path("T:/TL/aiagentskills_websup/bundles/dev/AI_codex/tools/screenshots/take.js"))
     parser.add_argument("--width", action="append", type=int, choices=[360,480,768,1024,1440,1920])
     args = parser.parse_args()
     if not re.fullmatch(r"WEBSITESUP-\d+", args.task):
@@ -56,8 +57,12 @@ def main():
         cmd.extend(["--delay", str(args.delay)])
     if args.selector:
         cmd.extend(["--", args.selector])
+    env = os.environ.copy()
+    modules = Path(args.node).resolve().parent.parent / "node_modules"
+    if (modules / "playwright").is_dir():
+        env["NODE_PATH"] = os.pathsep.join(filter(None, (env.get("NODE_PATH"), str(modules))))
     with tempfile.TemporaryDirectory(prefix="websup-shot-") as work:
-        result = subprocess.run(cmd, cwd=work, stdout=subprocess.PIPE, encoding="utf-8")
+        result = subprocess.run(cmd, cwd=work, env=env, stdout=subprocess.PIPE, encoding="utf-8")
         if not result.stdout.strip():
             return result.returncode or 1
         report = json.loads(result.stdout)
